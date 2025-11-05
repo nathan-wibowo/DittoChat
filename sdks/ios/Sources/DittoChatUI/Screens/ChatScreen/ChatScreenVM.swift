@@ -182,6 +182,19 @@ class ChatScreenVM: ObservableObject {
         return nil
     }
 
+    func markMessageAsRead(_ msg: Message) {
+        // Only mark messages from other users as read
+        // guard msg.userId != currentUser?.id else { return }
+        
+        Task {
+            do {
+                try await dittoChat.markMessageAsRead(message: msg, on: room)
+            } catch {
+                print("Failed to mark message as read: \(error)")
+            }
+        }
+    }
+
     func clearUnreadsAndMentions() {
         guard let currentUser else { return }
         var subs = currentUser.subscriptions

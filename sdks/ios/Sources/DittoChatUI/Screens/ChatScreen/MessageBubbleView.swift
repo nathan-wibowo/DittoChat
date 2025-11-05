@@ -20,12 +20,14 @@ struct MessageBubbleView: View {
     @Binding var isEditing: Bool
     let messageUser: MessageWithUser
     var messageOpCallback: ((MessageOperation, Message) -> Void)?
+    var markAsReadCallback: ((Message) -> Void)?
     private let dittoChat: DittoChat
 
     init(
         messageWithUser: MessageWithUser,
         messagesId: String,
         messageOpCallback: ((MessageOperation, Message) -> Void)? = nil,
+        markAsReadCallback: ((Message) -> Void)? = nil,
         isEditing: Binding<Bool>,
         dittoChat: DittoChat
     ) {
@@ -36,6 +38,7 @@ struct MessageBubbleView: View {
         self._isEditing = isEditing
         self.needsImageSync = messageWithUser.message.thumbnailImageToken != nil
         self.messageOpCallback = messageOpCallback
+        self.markAsReadCallback = markAsReadCallback
         self.dittoChat = dittoChat
     }
 
@@ -134,7 +137,7 @@ struct MessageBubbleView: View {
                             if hasThumbnail {
                                 attachmentContentView()
                             }
-
+                            
                             textContentView()
                                 .padding(textInsets)
                         }
@@ -144,23 +147,32 @@ struct MessageBubbleView: View {
                         .contextMenu {
                             contextMenuContent()
                         }
-
-                        Text(DateFormatter.shortTime.string(from: message.createdOn))
-                            .font(.caption2)
-                            .opacity(0.6)
-                            .padding(.leading, 15)
+                        HStack {
+                            Text(DateFormatter.shortTime.string(from: message.createdOn))
+                                .font(.caption2)
+                                .opacity(0.6)
+                                .padding(.leading, 15)
+                            if message.readBy.count > 0 {
+                                Image(systemName: "checkmark.circle.fill")
+                            } else {
+                                Image(systemName: "checkmark.circle")
+                            }
+                        }
                     }
-
+                    .onAppear {
+                        // Mark message as read when it appears on screen
+                        markAsReadCallback?(message)
+                    }
                     Spacer()
                 case .right:
                     Spacer()
-
+                    
                     VStack(alignment: .trailing, spacing: 2) {
                         VStack(alignment: .trailing, spacing: 2) {
                             if hasThumbnail {
                                 attachmentContentView()
                             }
-
+                            
                             textContentView()
                                 .padding(textInsets)
                         }
@@ -170,11 +182,22 @@ struct MessageBubbleView: View {
                         .contextMenu {
                             contextMenuContent()
                         }
-
-                        Text(DateFormatter.shortTime.string(from: message.createdOn))
-                            .font(.caption2)
-                            .opacity(0.6)
-                            .padding(.leading, 15)
+                        HStack{
+                            Text(DateFormatter.shortTime.string(from: message.createdOn))
+                                .font(.caption2)
+                                .opacity(0.6)
+                                .padding(.leading, 15)
+                            
+                            if message.readBy.count > 0 {
+                                Image(systemName: "checkmark.circle.fill")
+                            } else {
+                                Image(systemName: "checkmark.circle")
+                            }
+                        }
+                    }
+                    .onAppear {
+                        // Mark message as read when it appears on screen
+                        markAsReadCallback?(message)
                     }
                 }
             }
@@ -410,7 +433,6 @@ struct MessageBubbleShape: Shape {
 import Fakery
 struct MessageBubbleView_Previews: PreviewProvider {
     static let faker = Faker()
-
     static var messagesWithUsers: [MessageWithUser] = [
         MessageWithUser(
             message: Message(

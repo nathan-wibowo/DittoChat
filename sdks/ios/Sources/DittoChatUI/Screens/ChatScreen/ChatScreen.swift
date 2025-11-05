@@ -32,6 +32,7 @@ public struct ChatScreen: View {
                                     messageWithUser: usrMsg,
                                     messagesId: viewModel.room.messagesId,
                                     messageOpCallback: viewModel.messageOperationCallback,
+                                    markAsReadCallback: viewModel.markMessageAsRead,
                                     isEditing: $viewModel.isEditing,
                                     dittoChat: dittoChat
                                 )

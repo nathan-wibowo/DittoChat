@@ -24,7 +24,6 @@ public protocol DittoSwiftChat {
 
     // Update
     func updateRoom(room: Room) async throws
-
     func logout()
 }
 
@@ -237,6 +236,10 @@ extension DittoChat {
 
     internal func createUpdateMessage(document: [String: Any?]) {
         p2pStore.createUpdateMessage(document: document)
+    }
+
+    public func markMessageAsRead(message: Message, on room: Room) async throws {
+        p2pStore.markMessageAsRead(message, in: room)
     }
 
     @discardableResult

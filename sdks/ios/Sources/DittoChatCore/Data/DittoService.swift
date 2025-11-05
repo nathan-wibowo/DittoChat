@@ -330,6 +330,35 @@ extension DittoService {
         }
     }
 
+    func markMessageAsRead(_ message: Message, in room: Room) {
+        guard let userId = privateStore.currentUserId else { 
+            print("❌ markMessageAsRead: No current userId")
+            return 
+        }
+
+        Task {
+            guard let room = await self.room(for: room) else { 
+                print("❌ markMessageAsRead: Room not found")
+                return 
+            }
+
+            let query = "UPDATE `\(room.messagesId)` SET `\(readByKey)`[\(userId)] = true WHERE _id = :id"
+            
+            print("📝 Marking message as read:")
+            print("   Message ID: \(message.id)")
+            print("   User ID: \(userId)")
+            print("   Query: \(query)")
+
+            do {
+                try await ditto.store.execute(query: query, arguments: ["id": message.id])
+                print("✅ Successfully marked message as read")
+            } catch {
+                print("❌ markMessageAsRead Error: \(error)")
+            }
+        }
+
+    }
+
     func saveEditedTextMessage(_ message: Message, in room: Room) {
         let query = "UPDATE `\(room.messagesId)` SET `\(textKey)` = '\(message.text)' WHERE _id = :id"
         Task {

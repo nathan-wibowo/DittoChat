@@ -15,7 +15,7 @@ extension Message: Hashable {
     }
 }
 
-public struct Message: Identifiable, Equatable {
+public struct Message: Identifiable, Equatable,Sendable {
     public var id: String
     public var createdOn: Date
     public var roomId: String // Shared
@@ -23,7 +23,7 @@ public struct Message: Identifiable, Equatable {
     public var userId: String
     public var largeImageToken: [String: (any Sendable)]?
     public var thumbnailImageToken: [String: (any Sendable)]?
-
+    public var readBy: [String: Bool]
     public var archivedMessage: String?
     public var isArchived: Bool
 
@@ -67,7 +67,8 @@ public struct Message: Identifiable, Equatable {
         lhs.roomId == rhs.roomId &&
         lhs.text == rhs.text &&
         lhs.userId == rhs.userId &&
-        lhs.isImageMessage == rhs.isImageMessage
+        lhs.isImageMessage == rhs.isImageMessage &&
+        lhs.readBy == rhs.readBy
     }
 }
 
@@ -80,9 +81,15 @@ extension Message: DittoDecodable {
         self.userId = value[userIdKey] as? String ?? ""
         self.largeImageToken = value[largeImageTokenKey] as? [String: (any Sendable)]
         self.thumbnailImageToken = value[thumbnailImageTokenKey] as? [String: (any Sendable)]
+        self.readBy = value[readByKey] as? [String: Bool] ?? [:]
+        
+        // Debug logging for readBy
+        if let readByValue = value[readByKey] {
+            print("📖 Message \(value[dbIdKey] as? String ?? "unknown") readBy: \(readByValue)")
+        }
+        
         self.archivedMessage = value[archivedMessageKey] as? String
         self.isArchived = value[isArchivedKey] as? Bool ?? false
-
         // TAK related values
         self.authorCs = value[authorCsKey] as? String ?? ""
         self.authorId = value[authorIdKey] as? String ?? ""
@@ -134,6 +141,7 @@ extension Message {
         userId: String? = nil,
         largeImageToken: [String: (any Sendable)]? = nil,
         thumbnailImageToken: [String: (any Sendable)]? = nil,
+        readBy: [String: Bool] = [:],
         archivedMessage: String? = nil,
         isArchived: Bool = false,
         authorCs: String? = nil,
@@ -161,6 +169,7 @@ extension Message {
         self.userId = userId ?? createdByUnknownKey
         self.largeImageToken = largeImageToken
         self.thumbnailImageToken = thumbnailImageToken
+        self.readBy = readBy
         self.archivedMessage = archivedMessage
         self.isArchived = isArchived
 
@@ -194,6 +203,7 @@ extension Message {
         userId: String,
         largeImageToken: [String: (any Sendable)]? = nil,
         thumbnailImageToken: [String: (any Sendable)]? = nil,
+        readBy: [String: Bool] = [:],
         archivedMessage: String? = nil,
         isArchived: Bool = false,
         parent: String = "RootContactGroup",
@@ -209,6 +219,7 @@ extension Message {
         self.userId = userId
         self.largeImageToken = largeImageToken
         self.thumbnailImageToken = thumbnailImageToken
+        self.readBy = readBy
         self.archivedMessage = archivedMessage
         self.isArchived = isArchived
 
@@ -245,6 +256,7 @@ extension Message {
             userIdKey: userId,
             largeImageTokenKey: largeImageToken,
             thumbnailImageTokenKey: thumbnailImageToken,
+            readByKey: readBy,
             archivedMessageKey: archivedMessage,
             isArchivedKey: isArchived,
             authorCsKey: authorCs,

@@ -35,7 +35,7 @@ protocol DittoDataInterface {
         in collectionId: String
     ) -> DittoStore.FetchAttachmentPublisher
     func createUpdateMessage(document: [String: Any?])
-
+    func markMessageAsRead(_ message: Message, in room: Room)
     func addUser(_ usr: ChatUser)
     func findUserById(_ id: String, inCollection collection: String) async throws -> ChatUser
     func updateUser(withId id: String,
